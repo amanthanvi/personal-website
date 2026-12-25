@@ -4,6 +4,8 @@ Static portfolio built with [Astro](https://astro.build/) and [Tailwind CSS](htt
 
 ## Quick start
 
+Use Node 24, the version CI builds with.
+
 ```bash
 npm ci
 npm run dev
