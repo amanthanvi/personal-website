@@ -236,7 +236,7 @@ line. No container, no fill, no hover background.
 ### Theme toggle
 
 32px, transparent, hairline border, crossfading moon/sun on `[data-resolved]`, with an invisible
-44px hit area. Binary light↔dark; `auto` is the initial state and the system-preference listener
+44px hit area. One button, no dropdown. Binary light↔dark; `auto` is the initial state and the system-preference listener
 keeps it live until the first click. Only an explicit click is written to `localStorage`. The
 accessible name is the action ("Switch to light mode"); there is no `aria-pressed`, which would
 contradict it.
