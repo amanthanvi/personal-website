@@ -24,7 +24,7 @@ Visited on phone or laptop in ordinary browsing moments. Static Astro site at <h
 
 ## Capabilities and Constraints
 
-- Static marketing/portfolio site (Astro + Tailwind); no backend or database.
+- Static marketing/portfolio site (Astro + Tailwind); no accounts or database. A small Cloudflare Worker serves a Markdown copy of each page to AI agents.
 - Themes: binary light and dark (plus system `auto` resolving to one of those). Dune/arcade and multi-theme HUD craft are retired.
 - Content collections for projects and blog; structured JSON for publications/research.
 - Open: how much writing will exist beyond the current hello-world post; do not fabricate posts or testimonials.
@@ -41,7 +41,7 @@ Visited on phone or laptop in ordinary browsing moments. Static Astro site at <h
 ## Evidence on Hand
 
 - Profile photo: `public/images/profile.jpg` (full photo, used by JSON-LD); hero crop at `src/assets/portrait.jpg`
-- Projects: `src/content/projects/` (e.g. synac, inplain-ai, betterman, malicious-url-detector, personal-website)
+- Projects: `src/content/projects/` (e.g. synac, inplain-ai, betterman, scrutinix, personal-website)
 - Publications: `src/content/publications.json`
 - Blog: `src/content/blog/hello-world.mdx` only, and it is a draft (the Writing section is hidden until a real post is published)—do not invent posts or quotes
 - Contact paths: `contact@amanthanvi.com`, LinkedIn `/in/amanthanvi`, GitHub `amanthanvi`

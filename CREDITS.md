@@ -15,15 +15,15 @@ This file documents open-source dependencies and fonts. **Nothing here is legal 
 | [node-html-markdown](https://github.com/crosstype/node-html-markdown) | Build-time HTML → Markdown for agent pages | MIT |
 | [Wrangler](https://developers.cloudflare.com/workers/wrangler/) | Develop and deploy the Cloudflare Worker | MIT OR Apache-2.0 |
 
-Version ranges are declared in [`package.json`](package.json); resolved versions are recorded in `package-lock.json`. Full license texts live in `node_modules/` after `npm install`.
+Version ranges are declared in [`package.json`](package.json); resolved versions are recorded in `package-lock.json`. Most packages ship their full license text in `node_modules/` after `npm install`.
 
 ## Fonts (self-hosted)
 
 Served from this origin via `@fontsource-variable/source-sans-3`; no third-party font requests.
 
-| Font | Role | Source |
+| Font | Role | License |
 | --- | --- | --- |
-| [Source Sans 3](https://github.com/adobe-fonts/source-sans) | Everything | Open Font License 1.1 |
+| [Source Sans 3](https://github.com/adobe-fonts/source-sans) | All text except code | Open Font License 1.1 |
 
 ## Repository documentation
 

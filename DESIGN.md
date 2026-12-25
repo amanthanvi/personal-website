@@ -55,7 +55,7 @@ typography:
     letterSpacing: "0"
   body:
     fontFamily: "Source Sans 3 Variable, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "15.5px"
+    fontSize: "0.96875rem"
     fontWeight: 400
     lineHeight: 1.62
     letterSpacing: "0"
@@ -69,18 +69,17 @@ typography:
     fontFamily: "Source Sans 3 Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.1875rem"
     fontWeight: 600
-    lineHeight: 1.3
+    lineHeight: 1.72
     letterSpacing: "-0.012em"
   code:
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     fontSize: "0.875rem"
     fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.72
     letterSpacing: "0"
 rounded:
   sm: "2px"
   md: "5px"
-  lg: "5px"
 spacing:
   xs: "4px"
   sm: "6px"
@@ -161,12 +160,12 @@ Only the `wght` (upright) axis ships; `<em>` renders as a synthesised oblique. A
 `wght-italic.css` if real italics ever matter. Monospace is the system stack, inside `code` /
 `pre` only.
 
-Base is **15.5px / 1.62**. Prose runs one step larger at **1.0625rem / 1.72** on the same measure.
+Base is **0.96875rem (15.5px) / 1.62**. Prose runs one step larger at **1.0625rem / 1.72** on the same measure.
 
 ### Hierarchy
 
-Each step is a named Tailwind utility from the `@theme` block (`text-masthead`, `text-display`, …).
-Use the names; don't repeat raw sizes in components.
+Masthead, Display, Lede, Title, Row, and Label are named Tailwind utilities from the `@theme` block
+(`text-masthead`, `text-display`, …). Use the names; don't repeat raw sizes in components.
 
 - **Masthead** `2rem → 2.25rem` (fluid) — the homepage name only. The front page opens a
   step louder than an article, so the two never read as the same page.
@@ -180,7 +179,7 @@ Use the names; don't repeat raw sizes in components.
 - **Row** `0.9375rem` muted — row descriptions.
 - **Label** `0.8125rem` faint — tech stacks, venues, periods, dates, tags.
 - **Prose heading** `1.1875rem` — `h2` inside blog prose (`h3` drops to `1rem`).
-- **Code** `0.875rem` mono — inline `code` and `pre`.
+- **Code** mono — `0.875em` inline, `0.875rem` in `pre`. No syntax colours.
 
 ### Typography rules
 
@@ -215,7 +214,7 @@ None. There are no shadows, no glass, no blur, and no elevation layers anywhere 
 
 ## 6. Shapes
 
-`--radius: 5px`, applied to the portrait, the theme toggle, code blocks, and images. Focus rings
+`--radius: 5px`, applied to the portrait, the theme toggle, the skip link, code, and images. Focus rings
 use `2px`. This is a deliberate reversal of the previous system's `border-radius: 0` — with the
 cards and chips gone there are almost no boxes left, and the few that remain read better softened.
 
@@ -258,7 +257,7 @@ contradict it.
 **One authored moment:** the light↔dark switch cross-fades the whole page through
 `document.startViewTransition` at `0.2s`. That is the only orchestrated motion on the site.
 
-Everything else is a state transition at `0.16–0.18s` on `--ease-out`
+Everything else is a state transition at `0.16s` on `--ease-out`
 (`cubic-bezier(0.22, 1, 0.36, 1)`): link rule thickness, link colour, toggle icon, border colour.
 Nothing animates on scroll and nothing animates on load — content is present at first paint.
 
