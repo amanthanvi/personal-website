@@ -29,11 +29,16 @@
     border-color: var(--color-faint);
   }
 
-  /* 32px to the eye, 44px to the thumb */
+  /* 32px to the eye, 44px to the thumb; the inset starts inside the 1px border */
   .theme-toggle::before {
     content: "";
     position: absolute;
-    inset: -6px;
+    inset: -7px;
+  }
+
+  /* the button needs JavaScript, and the head script sets data-resolved when it runs */
+  :global(html:not([data-resolved])) .theme-toggle {
+    display: none;
   }
 
   .theme-toggle:active {
@@ -83,12 +88,12 @@
 </style>
 
 <script>
-  import { initThemeToggle, toggleTheme, resolveTheme } from '../../scripts/theme';
+  import { initThemeToggle, toggleTheme, currentTheme } from '../../scripts/theme';
 
   // The label names the action. No aria-pressed: "Switch to light mode, pressed"
   // would describe the opposite of the current state.
   function syncButton(btn: HTMLButtonElement): void {
-    const dark = resolveTheme() === 'dark';
+    const dark = currentTheme() === 'dark';
     btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
   }
 

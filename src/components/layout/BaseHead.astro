@@ -124,7 +124,7 @@ const jsonLD = article
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 
-{jsonLD && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLD)} />}
+{jsonLD && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLD).replaceAll('<', '\\u003c')} />}
 
 <!-- FOUC prevention: set data-theme + data-resolved before paint -->
 <script is:inline>

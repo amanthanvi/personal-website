@@ -2,26 +2,22 @@ const STORAGE_KEY = "theme";
 type Theme = "auto" | "light" | "dark";
 type ResolvedTheme = "light" | "dark";
 
-export function getStoredTheme(): Theme {
-  try {
-    const val = localStorage.getItem(STORAGE_KEY);
-    if (val === "light" || val === "dark") return val;
-  } catch {
-    // localStorage unavailable
-  }
-  return "auto";
+/**
+ * The theme on screen, set before first paint by the head script. Storage can disagree:
+ * it may be blocked, or changed by another tab.
+ */
+export function currentTheme(): ResolvedTheme {
+  return document.documentElement.dataset.resolved === "dark" ? "dark" : "light";
 }
 
-export function resolveTheme(theme: Theme = getStoredTheme()): ResolvedTheme {
-  if (theme === "dark") return "dark";
-  if (theme === "light") return "light";
+function systemTheme(): ResolvedTheme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches
     ? "dark"
     : "light";
 }
 
 function applyTheme(theme: Theme): void {
-  const resolved = resolveTheme(theme);
+  const resolved = theme === "auto" ? systemTheme() : theme;
   document.documentElement.setAttribute("data-theme", theme);
   document.documentElement.setAttribute("data-resolved", resolved);
   document.documentElement.style.colorScheme = resolved;
@@ -49,21 +45,20 @@ function withTransition(run: () => void): void {
   run();
 }
 
-/** Flip explicit light ↔ dark (resolves auto first). */
-export function toggleTheme(): ResolvedTheme {
-  const next: ResolvedTheme = resolveTheme() === "dark" ? "light" : "dark";
-  persistTheme(next);
-  withTransition(() => applyTheme(next));
-  return next;
+/** Flip explicit light ↔ dark. Read inside the callback, so quick repeat clicks each flip once. */
+export function toggleTheme(): void {
+  withTransition(() => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    persistTheme(next);
+    applyTheme(next);
+  });
 }
 
 export function initThemeToggle(): void {
-  applyTheme(getStoredTheme());
-
   window
     .matchMedia("(prefers-color-scheme: dark)")
     .addEventListener("change", () => {
-      if (getStoredTheme() === "auto") {
+      if (document.documentElement.dataset.theme === "auto") {
         applyTheme("auto");
       }
     });

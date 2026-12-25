@@ -21,8 +21,9 @@ const blog = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    pubDate: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
+    // Not z.coerce: it would turn a blank date into 1 January 1970.
+    pubDate: z.date(),
+    updatedDate: z.date().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
     image: z.string().optional(),

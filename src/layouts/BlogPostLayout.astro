@@ -38,7 +38,7 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 200));
           updatedDate && (
             <>
               <span aria-hidden="true">·</span>
-              <span>Updated {formatDate(updatedDate)}</span>
+              <span>Updated <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time></span>
             </>
           )
         }
@@ -54,8 +54,7 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 200));
       </p>
     </header>
 
-    <div class="prose">
-      <slot />
-    </div>
+    {/* reuse the rendered body: a second <slot /> render drops component scripts */}
+    <div class="prose" set:html={rawContent} />
   </article>
 </BaseLayout>

@@ -110,7 +110,7 @@ html:where([data-theme="light"]) {
 
   body {
     font-family: var(--font-sans);
-    font-size: 15.5px;
+    font-size: 0.96875rem;
     line-height: 1.62;
     background-color: var(--color-bg);
     color: var(--color-text);
@@ -213,6 +213,13 @@ html:where([data-theme="light"]) {
   position: relative;
 }
 
+/* the title is inline so its rule follows each line; the link sets the line height and balance */
+.row-link {
+  display: block;
+  line-height: var(--text-title--line-height);
+  text-wrap: balance;
+}
+
 .row-link .row-title {
   background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
@@ -265,6 +272,7 @@ html:where([data-theme="light"]) {
 .prose {
   font-size: 1.0625rem;
   line-height: 1.72;
+  overflow-wrap: break-word;
 }
 
 .prose > * + * {
@@ -279,6 +287,12 @@ html:where([data-theme="light"]) {
 .prose h3 {
   margin-top: 2rem;
   font-size: 1rem;
+}
+
+.prose :is(h4, h5, h6) {
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 .prose a {
@@ -313,6 +327,31 @@ html:where([data-theme="light"]) {
 
 .prose li::marker {
   color: var(--color-faint);
+}
+
+.prose :is(li, blockquote) > :is(p, pre) + *,
+.prose :is(li, blockquote) > * + :is(p, pre) {
+  margin-top: 0.625rem;
+}
+
+/* a wide table scrolls inside itself instead of pushing the page sideways */
+.prose table {
+  display: block;
+  overflow-x: auto;
+  font-size: 0.9375rem;
+}
+
+.prose :is(th, td) {
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.5rem 1rem 0.5rem 0;
+}
+
+.prose th {
+  font-weight: 600;
+}
+
+.prose th:not([align]) {
+  text-align: left;
 }
 
 .prose code {

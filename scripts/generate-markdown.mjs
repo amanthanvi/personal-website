@@ -73,6 +73,13 @@ export function markdownBody(html, canonical) {
   for (const hidden of main.querySelectorAll('.sr-only, [aria-hidden="true"]')) {
     hidden.remove();
   }
+  // The converter drops a heading inside a link, so turn <a><h3> into <h3><a>.
+  for (const heading of main.querySelectorAll('a > h3')) {
+    const link = heading.parentNode;
+    if (link.textContent.trim() !== heading.textContent.trim()) continue;
+    link.innerHTML = heading.innerHTML;
+    link.replaceWith(`<h3>${link.outerHTML}</h3>`);
+  }
   // Flex/grid layouts can separate element siblings without any HTML whitespace.
   for (const element of main.querySelectorAll('h3, time, span, p, a, div')) {
     if (element.nextSibling?.nodeType === 1 && !element.closest('pre, code')) {
@@ -82,7 +89,8 @@ export function markdownBody(html, canonical) {
   for (const element of main.querySelectorAll('[href], [src]')) {
     for (const attribute of ['href', 'src']) {
       const value = element.getAttribute(attribute);
-      if (value?.startsWith('/') && !value.startsWith('//')) {
+      // Leave fragments, protocol-relative URLs and anything with a scheme (https:, mailto:, data:).
+      if (value && !/^(#|\/\/|[a-z][a-z\d+.-]*:)/i.test(value)) {
         element.setAttribute(attribute, new URL(value, canonical).href);
       }
     }
