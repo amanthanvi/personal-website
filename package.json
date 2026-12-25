@@ -27,6 +27,10 @@
     "wrangler": "4.177.0"
   },
   "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.0",
+    "node-html-parser": "^9.0.20",
     "volar-service-yaml": "0.0.71",
     "fast-uri": "^3.1.5",
     "nanoid": "^3.3.18"
