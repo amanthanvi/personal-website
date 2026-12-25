@@ -9,14 +9,12 @@ interface Props {
 const { back = false } = Astro.props;
 ---
 
-<header class="flex items-center justify-between gap-4 py-6">
+<header class="flex items-center justify-end gap-4 py-6">
   {
-    back ? (
-      <a href="/" class="link hit text-label">
+    back && (
+      <a href="/" class="link hit mr-auto text-label">
         <span aria-hidden="true">←</span> Aman Thanvi
       </a>
-    ) : (
-      <span />
     )
   }
   <ThemeToggle />

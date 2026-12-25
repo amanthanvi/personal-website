@@ -3,11 +3,7 @@ import { z } from 'astro/zod';
 import SectionHeading from '../ui/SectionHeading.astro';
 import publications from '../../content/publications.json';
 
-/**
- * `projects` and `blog` are schema-validated content collections; this JSON
- * was the one content source cast with `as`, so a malformed edit rendered
- * `undefined` instead of failing. Parse it so the build breaks loudly.
- */
+/** Parsed so a malformed edit to the JSON fails the build. */
 const publicationSchema = z.object({
   title: z.string(),
   venue: z.string(),
@@ -15,7 +11,7 @@ const publicationSchema = z.object({
   description: z.string(),
   tags: z.array(z.string()),
   /** A public paper, DOI, or write-up. Only real, public destinations. */
-  url: z.url({ protocol: /^https?$/ }).optional(),
+  url: z.httpUrl().optional(),
 });
 
 const entries = z.array(publicationSchema).parse(publications);
@@ -37,7 +33,7 @@ const entries = z.array(publicationSchema).parse(publications);
         {/* venue and period share one short line, so a long title cannot split them */}
         <div class="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-label text-faint">
           <span>{pub.venue}</span>
-          <span class="tnum shrink-0">{pub.period}</span>
+          <span class="tnum">{pub.period}</span>
         </div>
         <p class="mt-1.5 text-row text-muted">{pub.description}</p>
         <p class="mt-2 text-label text-faint">{pub.tags.join(' · ')}</p>

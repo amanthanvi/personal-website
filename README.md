@@ -19,8 +19,6 @@ npm run dev
 | `npm run test:worker` | Unit tests for the Cloudflare Worker, the Markdown generator and draft detection ([`src/worker.test.mjs`](src/worker.test.mjs)) |
 | `npm run worker:dev` / `worker:deploy` | Run or deploy the Worker with the pinned `wrangler` (deploy needs Cloudflare credentials) |
 
-See [`AGENTS.md`](AGENTS.md) for CI and contributor expectations.
-
 ## Repository layout
 
 | Path | Purpose |
@@ -32,7 +30,7 @@ See [`AGENTS.md`](AGENTS.md) for CI and contributor expectations.
 | [`src/styles/global.css`](src/styles/global.css) | Theme tokens, type scale, link and row styles |
 | [`src/assets/`](src/assets/) | Images processed at build time (the hero portrait) |
 | [`src/worker.ts`](src/worker.ts) | Cloudflare Worker: `Accept: text/markdown` negotiation, cache and security headers |
-| [`public/`](public/) | Static files copied to the site root (`robots.txt`, `site.webmanifest`, `CNAME`, `favicon.ico`, `images/`) |
+| [`public/`](public/) | Static files copied to the site root (`robots.txt`, `site.webmanifest`, `favicon.ico`, `images/`) |
 
 ## Editing content
 

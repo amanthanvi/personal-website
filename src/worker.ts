@@ -5,15 +5,9 @@ interface MediaRange {
   index: number;
 }
 
-interface Match {
-  quality: number;
-  index: number;
-  specificity: number;
-}
-
 function parseAccept(header: string): MediaRange[] {
   return header.split(",").flatMap((entry, index) => {
-    const [mediaType, ...parameters] = entry.trim().toLowerCase().split(";");
+    const [mediaType, ...parameters] = entry.toLowerCase().split(";");
     const [type, subtype] = mediaType.trim().split("/");
 
     if (!type || !subtype) {
@@ -34,13 +28,9 @@ function parseAccept(header: string): MediaRange[] {
   });
 }
 
-function bestMatch(
-  ranges: MediaRange[],
-  type: string,
-  subtype: string,
-): Match | undefined {
+function bestMatch(ranges: MediaRange[], subtype: string): (MediaRange & { specificity: number }) | undefined {
   const matches = ranges.flatMap((range) => {
-    if (range.type !== "*" && range.type !== type) {
+    if (range.type !== "*" && range.type !== "text") {
       return [];
     }
 
@@ -53,10 +43,7 @@ function bestMatch(
     return [{ ...range, specificity }];
   });
 
-  return matches.sort(
-    (left, right) =>
-      right.specificity - left.specificity || left.index - right.index,
-  )[0];
+  return matches.sort((left, right) => right.specificity - left.specificity)[0];
 }
 
 export function prefersMarkdown(header: string | null): boolean {
@@ -65,8 +52,8 @@ export function prefersMarkdown(header: string | null): boolean {
   }
 
   const ranges = parseAccept(header);
-  const markdown = bestMatch(ranges, "text", "markdown");
-  const html = bestMatch(ranges, "text", "html");
+  const markdown = bestMatch(ranges, "markdown");
+  const html = bestMatch(ranges, "html");
 
   if (!markdown || markdown.quality === 0) {
     return false;
@@ -89,17 +76,6 @@ export function prefersMarkdown(header: string | null): boolean {
   return markdown.index <= html.index;
 }
 
-function appendVary(headers: Headers, value: string): void {
-  const existing = headers.get("vary");
-  const values = existing
-    ? existing.split(",").map((entry) => entry.trim().toLowerCase())
-    : [];
-
-  if (!values.includes(value.toLowerCase())) {
-    headers.set("vary", existing ? `${existing}, ${value}` : value);
-  }
-}
-
 function isHtml(response: Response): boolean {
   return response.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() === "text/html";
 }
@@ -114,67 +90,49 @@ function canonicalUrl(request: Request, assetPath: string): string {
     .replace(/\/index\.md$/, "/")
     .replace(/\.md$/, ".html");
   url.search = "";
-  url.hash = "";
   return url.href;
 }
 
-function markdownResponse(request: Request, asset: Response, assetPath: string, status: number): Response {
+const NOT_FOUND_ASSET = "/agent-markdown/404.md";
+
+function markdownResponse(request: Request, asset: Response, assetPath: string): Response {
   const headers = new Headers(asset.headers);
   headers.set("content-type", "text/markdown; charset=utf-8");
-  if (status !== 404) {
+  if (assetPath !== NOT_FOUND_ASSET) {
     headers.set("link", `<${canonicalUrl(request, assetPath)}>; rel="canonical"`);
   }
   headers.set("x-robots-tag", "noindex");
-  appendVary(headers, "Accept");
-  return new Response(request.method === "HEAD" || status === 304 ? null : asset.body, {
-    status,
+  headers.append("vary", "Accept");
+  return new Response(request.method === "HEAD" ? null : asset.body, {
+    status: assetPath === NOT_FOUND_ASSET ? 404 : asset.status,
     headers,
   });
 }
 
 const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since", "if-match", "if-unmodified-since"];
 
-/**
- * `conditional: false` is for error representations: 404.md existing does not make the
- * requested URL exist, so a missing page must never revalidate to 304.
- */
-async function fetchMarkdown(
-  request: Request,
-  pathname: string,
-  { conditional = true }: { conditional?: boolean } = {},
-): Promise<Response> {
+async function fetchMarkdown(request: Request, assetPath: string): Promise<Response> {
   const url = new URL(request.url);
-  url.pathname = pathname;
+  url.pathname = assetPath;
   const headers = new Headers(request.headers);
   // Always fetch the whole file: a partial 404.md, or a 416 that falls back to HTML, would be wrong.
   headers.delete("range");
   headers.delete("if-range");
-  if (!conditional) {
+  // 404.md existing does not make the requested URL exist, so a missing page must never revalidate to 304.
+  if (assetPath === NOT_FOUND_ASSET) {
     for (const name of CONDITIONAL_HEADERS) headers.delete(name);
   }
   return fetch(new Request(url, { headers, method: request.method }));
 }
 
-function isNotFoundPath(pathname: string): boolean {
-  return pathname === "/404" || pathname === "/404/" || pathname === "/404.html";
-}
-
 export function markdownAssetPath(pathname: string): string {
-  if (pathname === "/" || pathname === "/index.html") {
-    return "/agent-markdown/index.md";
-  }
-  if (isNotFoundPath(pathname)) {
-    return "/agent-markdown/404.md";
+  if (pathname === "/404" || pathname === "/404/" || pathname === "/404.html") {
+    return NOT_FOUND_ASSET;
   }
   if (pathname.endsWith(".html")) {
     return `/agent-markdown${pathname.slice(0, -5)}.md`;
   }
   return `/agent-markdown${pathname.replace(/\/$/, "")}/index.md`;
-}
-
-export function markdownStatus(pathname: string, assetStatus: number): number {
-  if (isNotFoundPath(pathname)) return 404;
-  return assetStatus;
 }
 
 async function negotiate(request: Request): Promise<Response> {
@@ -185,43 +143,39 @@ async function negotiate(request: Request): Promise<Response> {
   const assetPath = markdownAssetPath(url.pathname);
 
   if (wantsMarkdown) {
-    const asset = await fetchMarkdown(request, assetPath, { conditional: !isNotFoundPath(url.pathname) });
+    const asset = await fetchMarkdown(request, assetPath);
     if (asset.ok || asset.status === 304) {
-      return markdownResponse(request, asset, assetPath, markdownStatus(url.pathname, asset.status));
+      return markdownResponse(request, asset, assetPath);
     }
   }
 
   const response = await fetch(request);
   if (wantsMarkdown && response.status === 404 && isHtml(response)) {
-    const notFoundPath = "/agent-markdown/404.md";
-    const asset = await fetchMarkdown(request, notFoundPath, { conditional: false });
+    const asset = await fetchMarkdown(request, NOT_FOUND_ASSET);
     if (asset.ok) {
-      return markdownResponse(request, asset, notFoundPath, 404);
+      return markdownResponse(request, asset, NOT_FOUND_ASSET);
     }
   }
 
-  const headers = new Headers(response.headers);
+  // Fetched responses have read-only headers, so work on a copy.
+  const page = new Response(request.method === "HEAD" ? null : response.body, response);
   // GitHub Pages sends no content-type on a 304, so recognise a revalidated page by its path.
   const isPage = isHtml(response) || (negotiable && response.status === 304);
   if ((request.method === "GET" || request.method === "HEAD") && isPage) {
-    appendVary(headers, "Accept");
+    page.headers.append("vary", "Accept");
     // Every built page has a Markdown twin and every 404 has 404.md, so advertise the
     // negotiated URL without probing upstream: a probe would cost every visitor a round trip.
     if (negotiable && !wantsMarkdown && (response.ok || response.status === 404 || response.status === 304)) {
-      headers.append("link", `<${url.href}>; rel="alternate"; type="text/markdown"`);
+      page.headers.append("link", `<${url.href}>; rel="alternate"; type="text/markdown"`);
     }
   }
-  return new Response(request.method === "HEAD" ? null : response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
+  return page;
 }
 
 export default {
   async fetch(request: Request): Promise<Response> {
     const response = await negotiate(request);
-    const headers = new Headers(response.headers);
+    const { headers } = response;
     headers.set("x-content-type-options", "nosniff");
     headers.set("referrer-policy", "strict-origin-when-cross-origin");
     headers.set("x-frame-options", "DENY");
@@ -233,14 +187,10 @@ export default {
     }
     if (pathname.startsWith("/agent-markdown/")) {
       headers.set("x-robots-tag", "noindex");
-      if (pathname.endsWith(".md") && (response.ok || response.status === 304)) {
+      if (pathname.endsWith(".md") && pathname !== NOT_FOUND_ASSET && (response.ok || response.status === 304)) {
         headers.set("link", `<${canonicalUrl(request, pathname)}>; rel="canonical"`);
       }
     }
-    return new Response(request.method === "HEAD" ? null : response.body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers,
-    });
+    return response;
   },
 };

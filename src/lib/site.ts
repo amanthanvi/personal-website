@@ -1,6 +1,6 @@
-/** Contact paths shown in the hero and footer, and listed as `sameAs` in JSON-LD. */
 export const CONTACT_EMAIL = "contact@amanthanvi.com";
 
+/** Shown in the hero and footer. The web profiles are also `sameAs` in JSON-LD. */
 export const contactLinks = [
   { label: "Email", href: `mailto:${CONTACT_EMAIL}` },
   { label: "GitHub", href: "https://github.com/amanthanvi" },

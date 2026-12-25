@@ -1,7 +1,5 @@
 # Credits, attributions, and third-party notices
 
-This file documents open-source dependencies and fonts. **Nothing here is legal advice.**
-
 ## Open-source software
 
 | Project | Use | License (see package / upstream) |
@@ -24,10 +22,3 @@ Served from this origin via `@fontsource-variable/source-sans-3`; no third-party
 | Font | Role | License |
 | --- | --- | --- |
 | [Source Sans 3](https://github.com/adobe-fonts/source-sans) | All text except code | Open Font License 1.1 |
-
-## Repository documentation
-
-- Contributor-oriented overview: [`AGENTS.md`](AGENTS.md)
-- Product truth: [`PRODUCT.md`](PRODUCT.md)
-- Visual system: [`DESIGN.md`](DESIGN.md)
-- This file: [`CREDITS.md`](CREDITS.md)

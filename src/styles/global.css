@@ -1,19 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/source-sans-3/wght.css";
 
-/*
-  THESIS: The personal-site canon played straight, with the whole expression in the
-    type scale, the rhythm, and the states — no borrowed world, no device.
-  OWN-WORLD: True neutral ground (never cream), near-black ink, one blue reserved for
-    focus and selection only. Source Sans 3 alone. Links are ink with a hairline rule
-    that thickens on hover. Hairlines separate; nothing fills, nothing floats.
-  STORY: A visitor reads a name, a four-beat tagline, then scans the work and leaves
-    with a way to make contact.
-  FIRST VIEWPORT: Portrait at 80px, name, tagline, contact row, and the first project
-    titles beginning under a hairline.
-  FORM: Category canon, executed at full fidelity. The standing exit, taken by the user.
-*/
-
 @theme {
   --font-sans: "Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -92,24 +79,12 @@ html:where([data-theme="dark"]) {
 html:where([data-theme="light"]) {
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  html:where([data-theme="auto"]) {
-    color-scheme: dark;
-  }
-}
-@media (prefers-color-scheme: light) {
-  html:where([data-theme="auto"]) {
-    color-scheme: light;
-  }
+html:where([data-theme="auto"]) {
+  color-scheme: light dark;
 }
 
 @layer base {
-  html {
-    -webkit-text-size-adjust: 100%;
-  }
-
   body {
-    font-family: var(--font-sans);
     font-size: 0.96875rem;
     line-height: 1.62;
     background-color: var(--color-bg);
@@ -142,13 +117,9 @@ html:where([data-theme="light"]) {
     color: var(--color-text);
   }
 
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-
   a:focus-visible,
-  button:focus-visible {
+  button:focus-visible,
+  .row-link:focus-visible .row-title {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
     border-radius: 2px;
@@ -169,11 +140,6 @@ html:where([data-theme="light"]) {
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
-
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-      animation: none !important;
-    }
   }
 }
 
@@ -181,12 +147,25 @@ html:where([data-theme="light"]) {
   Links are ink, not blue. A hairline rule carries the affordance and thickens on
   hover — animating background-size keeps it off the layout path.
 */
-.link {
+.link,
+.row-link .row-title,
+.prose a {
   background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 100% 1px;
   padding-bottom: 1px;
+  transition: background-size 0.16s var(--ease-out);
+}
+
+.link:hover,
+.row-link:hover .row-title,
+.row-link:focus-visible .row-title,
+.prose a:hover {
+  background-size: 100% 2px;
+}
+
+.link {
   color: var(--color-muted);
   transition:
     background-size 0.16s var(--ease-out),
@@ -194,7 +173,6 @@ html:where([data-theme="light"]) {
 }
 
 .link:hover {
-  background-size: 100% 2px;
   color: var(--color-text);
 }
 
@@ -220,35 +198,15 @@ html:where([data-theme="light"]) {
   text-wrap: balance;
 }
 
-.row-link .row-title {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 100% 1px;
-  padding-bottom: 1px;
-  transition: background-size 0.16s var(--ease-out);
-}
-
 .row-link::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 
-.row-link:hover .row-title,
-.row-link:focus-visible .row-title {
-  background-size: 100% 2px;
-}
-
 /* the focus ring belongs on the title, not on the invisible row-sized overlay */
 .row-link:focus-visible {
   outline: none;
-}
-
-.row-link:focus-visible .row-title {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-  border-radius: 2px;
 }
 
 .row-extra {
@@ -268,7 +226,6 @@ html:where([data-theme="light"]) {
 }
 
 /* ---- blog prose: one step larger than the index, same measure ---- */
-/* Prose runs one step larger than the index, at the same measure. */
 .prose {
   font-size: 1.0625rem;
   line-height: 1.72;
@@ -293,19 +250,6 @@ html:where([data-theme="light"]) {
   margin-top: 1.5rem;
   font-size: 0.9375rem;
   font-weight: 600;
-}
-
-.prose a {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 100% 1px;
-  padding-bottom: 1px;
-  transition: background-size 0.16s var(--ease-out);
-}
-
-.prose a:hover {
-  background-size: 100% 2px;
 }
 
 .prose ul,
@@ -355,7 +299,6 @@ html:where([data-theme="light"]) {
   border-radius: var(--radius);
   background: var(--color-surface);
   padding: 0.1em 0.35em;
-  font-family: var(--font-mono);
   font-size: 0.875em;
 }
 
@@ -382,14 +325,11 @@ html:where([data-theme="light"]) {
 
 .prose hr {
   margin: 2.5rem 0;
-  border: 0;
   border-top: 1px solid var(--color-border);
 }
 
 .prose img {
   border-radius: var(--radius);
-  max-width: 100%;
-  height: auto;
 }
 
 .prose strong {

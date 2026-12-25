@@ -1,7 +1,7 @@
 ---
 import { CONTACT_EMAIL, profileURLs } from '../../lib/site';
 
-export interface Article {
+interface Article {
   publishedTime: Date;
   modifiedTime?: Date;
 }
@@ -10,14 +10,13 @@ interface Props {
   title: string;
   description: string;
   image?: string;
-  imageAlt?: string;
-  canonicalURL?: string;
   noindex?: boolean;
+  /** Present on post pages: switches the head to article metadata. */
   article?: Article;
+  /** The homepage describes the person; other pages do not repeat it. */
   person?: boolean;
 }
 
-// The default share card is 1200×630 — the size summary_large_image expects.
 const DEFAULT_IMAGE = {
   src: '/images/og-card.png',
   alt: 'Aman Thanvi — computer science and cybersecurity',
@@ -30,28 +29,24 @@ const {
   title,
   description,
   image,
-  imageAlt,
-  canonicalURL = Astro.url.href,
   noindex = false,
   article,
   person = false,
 } = Astro.props;
 
+const canonicalURL = Astro.url.href;
 // astro.config.mjs is the single source for the site URL.
-const siteURL = Astro.site?.href.replace(/\/$/, '') ?? '';
-const absolute = (path: string) =>
-  /^https?:\/\//i.test(path) ? path : `${siteURL}${path.startsWith('/') ? '' : '/'}${path}`;
+const absolute = (path: string) => new URL(path, Astro.site).href;
 
 const imageURL = absolute(image ?? DEFAULT_IMAGE.src);
-const alt = imageAlt ?? (image ? title : DEFAULT_IMAGE.alt);
+const alt = image ? title : DEFAULT_IMAGE.alt;
 
 const personLD = {
   '@type': 'Person',
   name: 'Aman Thanvi',
-  url: `${siteURL}/`,
+  url: absolute('/'),
   email: `mailto:${CONTACT_EMAIL}`,
-  image: `${siteURL}/images/profile.jpg`,
-  knowsAbout: ['Computer science', 'Cybersecurity'],
+  image: absolute('/images/profile.jpg'),
   sameAs: profileURLs,
 };
 
@@ -63,10 +58,9 @@ const jsonLD = article
       description,
       image: imageURL,
       url: canonicalURL,
-      mainEntityOfPage: canonicalURL,
       datePublished: article.publishedTime.toISOString(),
       ...(article.modifiedTime && { dateModified: article.modifiedTime.toISOString() }),
-      author: { '@type': 'Person', name: 'Aman Thanvi', url: `${siteURL}/` },
+      author: { '@type': 'Person', name: 'Aman Thanvi', url: absolute('/') },
     }
   : person
     ? { '@context': 'https://schema.org', ...personLD }
@@ -103,30 +97,24 @@ const jsonLD = article
       {article.modifiedTime && (
         <meta property="article:modified_time" content={article.modifiedTime.toISOString()} />
       )}
-      <meta property="article:author" content={`${siteURL}/`} />
     </>
   )
 }
 
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={title} />
-<meta name="twitter:description" content={description} />
-<meta name="twitter:image" content={imageURL} />
 <meta name="twitter:image:alt" content={alt} />
 
-<!-- sRGB equivalents of --color-bg light/dark in src/styles/global.css; update with site.webmanifest and DESIGN.md -->
+{/* sRGB equivalents of --color-bg light/dark in src/styles/global.css; update with site.webmanifest and DESIGN.md */}
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfb" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090a0c" />
 
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
-<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
-<link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 
 {jsonLD && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLD).replaceAll('<', '\\u003c')} />}
 
-<!-- FOUC prevention: set data-theme + data-resolved before paint -->
+{/* FOUC prevention: set data-theme + data-resolved before paint */}
 <script is:inline>
 (function(){
   var d=document.documentElement,s,r;
@@ -135,6 +123,5 @@ const jsonLD = article
   r=s==='dark'||(s==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
   d.setAttribute('data-theme',s);
   d.setAttribute('data-resolved',r);
-  d.style.colorScheme=r;
 })();
 </script>

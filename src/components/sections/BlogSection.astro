@@ -21,7 +21,7 @@ const posts = (await getCollection('blog'))
               <h3 class="row-title inline text-title">{post.data.title}</h3>
             </a>
             <time
-              class="shrink-0 text-label text-faint"
+              class="text-label text-faint"
               datetime={post.data.pubDate.toISOString()}
             >
               {formatDate(post.data.pubDate)}

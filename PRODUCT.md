@@ -18,10 +18,6 @@ A single-page personal site for Aman Thanvi (computer science and cybersecurity)
 
 Undecided as a sharp category claim. Confirmed stance: the site should feel chill and approachable, not overbearing or overly serious. Do not invent a forced differentiator beyond what the real résumé and projects already show.
 
-## Operating Context
-
-Visited on phone or laptop in ordinary browsing moments. Static Astro site at <https://amanthanvi.com>; contact via email, LinkedIn, and GitHub. No account, app workflow, or authenticated product surface.
-
 ## Capabilities and Constraints
 
 - Static marketing/portfolio site (Astro + Tailwind); no accounts or database. A small Cloudflare Worker serves a Markdown copy of each page to AI agents.

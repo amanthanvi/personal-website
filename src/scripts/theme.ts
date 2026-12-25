@@ -20,7 +20,6 @@ function applyTheme(theme: Theme): void {
   const resolved = theme === "auto" ? systemTheme() : theme;
   document.documentElement.setAttribute("data-theme", theme);
   document.documentElement.setAttribute("data-resolved", resolved);
-  document.documentElement.style.colorScheme = resolved;
 }
 
 /** Only an explicit choice is stored; a visitor who never clicks stays on `auto`. */
@@ -34,18 +33,15 @@ function persistTheme(theme: Theme): void {
 
 function withTransition(run: () => void): void {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const doc = document as Document & {
-    startViewTransition?: (cb: () => void) => void;
-  };
 
-  if (!reduced && typeof doc.startViewTransition === "function") {
-    doc.startViewTransition(run);
+  if (!reduced && typeof document.startViewTransition === "function") {
+    document.startViewTransition(run);
     return;
   }
   run();
 }
 
-/** Flip explicit light ↔ dark. Read inside the callback, so quick repeat clicks each flip once. */
+/** Flip explicit light ↔ dark. Read inside the callback, so a second key press during the fade flips back. */
 export function toggleTheme(): void {
   withTransition(() => {
     const next = currentTheme() === "dark" ? "light" : "dark";

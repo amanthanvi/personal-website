@@ -1,11 +1,4 @@
----
-interface Props {
-  target?: string;
-}
-const { target = '#content' } = Astro.props;
----
-
-<a class="skip-link" href={target}>Skip to content</a>
+<a class="skip-link" href="#content">Skip to content</a>
 
 <style>
   /* Visually hidden until focused, then a real target in the top-left. */
@@ -26,6 +19,5 @@ const { target = '#content' } = Astro.props;
     color: var(--color-bg);
     font-size: 0.875rem;
     font-weight: 600;
-    outline-offset: 3px;
   }
 </style>

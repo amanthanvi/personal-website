@@ -27,7 +27,6 @@ function draftPostRedirects() {
 
 export default defineConfig({
   site: 'https://amanthanvi.com',
-  output: 'static',
   // There is no blog index, and a draft post's URL may already have been shared:
   // send both home instead of a 404. Redirects are derived from `draft: true`, so
   // publishing a post removes its redirect (a leftover one would shadow the post).

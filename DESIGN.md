@@ -107,7 +107,7 @@ components:
 
 # Design System: Aman Thanvi Personal Website
 
-Recorded from the built site, not written ahead of it. Ground truth is `src/styles/global.css`.
+Ground truth is `src/styles/global.css`.
 
 ## 1. Overview
 
@@ -169,13 +169,11 @@ Masthead, Display, Lede, Title, Row, and Label are named Tailwind utilities from
 
 - **Masthead** `2rem → 2.25rem` (fluid) — the homepage name only. The front page opens a
   step louder than an article, so the two never read as the same page.
-
 - **Display** `1.75rem` — post titles and the 404 heading.
 - **Lede** `1.0625rem` — the tagline and blog prose.
 - **Headline** `0.8125rem` semibold muted — section labels (Projects, Research, Writing).
 - **Title** `1rem` semibold — project, publication, and post row titles. Always larger than the
   description under it.
-
 - **Row** `0.9375rem` muted — row descriptions.
 - **Label** `0.8125rem` faint — tech stacks, venues, periods, dates, tags.
 - **Prose heading** `1.1875rem` — `h2` inside blog prose (`h3` drops to `1rem`).
@@ -194,16 +192,12 @@ right-aligned metadata does not shimmy between rows.
 - One column at `--measure: 34rem` (~66ch at the lede size), plus `1.5rem` gutters.
 - Sections are `56px` apart. Headings take `6px` below them — **always more space above a
   heading than below it.**
-
-- Rows are separated by a `1px` top border; the last row in a section closes with a bottom border.
 - No sticky header, no in-page nav, no scroll-spy, no progress bar. The page is short; scrolling
   is the navigation.
-
 - Header is the theme control alone on the homepage, and a back-link plus the control on posts.
 - Every page is at least viewport height, so a short page's footer sits at the bottom.
 - The footer carries the contact links (Email · GitHub · LinkedIn) and the copyright, so every page
   ends with a way to get in touch. The hero keeps the same links at the top.
-
 - A section with nothing real to show is not rendered (Writing stays hidden until a post is
   published) — no placeholder rows.
 
@@ -215,8 +209,7 @@ None. There are no shadows, no glass, no blur, and no elevation layers anywhere 
 ## 6. Shapes
 
 `--radius: 5px`, applied to the portrait, the theme toggle, the skip link, code, and images. Focus rings
-use `2px`. This is a deliberate reversal of the previous system's `border-radius: 0` — with the
-cards and chips gone there are almost no boxes left, and the few that remain read better softened.
+use `2px`.
 
 ## 7. Components
 
@@ -243,7 +236,7 @@ line. No container, no fill, no hover background.
 ### Theme toggle
 
 32px, transparent, hairline border, crossfading moon/sun on `[data-resolved]`, with an invisible
-44px hit area. Binary light↔dark; `auto` is the initial state and the system-preference listener
+44px hit area. One button, no dropdown. Binary light↔dark; `auto` is the initial state and the system-preference listener
 keeps it live until the first click. Only an explicit click is written to `localStorage`. The
 accessible name is the action ("Switch to light mode"); there is no `aria-pressed`, which would
 contradict it.
