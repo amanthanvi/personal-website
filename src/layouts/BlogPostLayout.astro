@@ -1,22 +1,15 @@
 ---
+import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import { formatDate } from '../lib/posts';
 
-interface Props {
-  title: string;
-  description: string;
-  pubDate: Date;
-  updatedDate?: Date;
-  image?: string;
-}
+type Props = CollectionEntry<'blog'>['data'];
 
 const { title, description, pubDate, updatedDate, image } = Astro.props;
 
 const rawContent = await Astro.slots.render('default');
-// Trim first: splitting untrimmed text yields empty leading/trailing entries.
 const wordCount = rawContent
   .replace(/<[^>]*>/g, ' ')
-  .trim()
   .split(/\s+/)
   .filter(Boolean).length;
 const readingTime = Math.max(1, Math.ceil(wordCount / 200));

@@ -48,7 +48,6 @@
 
   .theme-toggle__icon {
     display: grid;
-    place-items: center;
   }
 
   .theme-toggle__icon svg {
@@ -58,11 +57,6 @@
     transition:
       opacity 0.16s var(--ease-out),
       transform 0.16s var(--ease-out);
-  }
-
-  .theme-toggle__icon [data-icon="moon"] {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
   }
 
   .theme-toggle__icon [data-icon="sun"] {
@@ -78,12 +72,6 @@
   :global([data-resolved="dark"]) .theme-toggle__icon [data-icon="sun"] {
     opacity: 1;
     transform: rotate(0deg) scale(1);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .theme-toggle__icon svg {
-      transition: none;
-    }
   }
 </style>
 
@@ -104,17 +92,12 @@
   initThemeToggle();
 
   document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      toggleTheme();
-      syncAll();
-    });
+    btn.addEventListener('click', toggleTheme);
   });
 
-  // The system-preference listener in initThemeToggle can change the resolved
-  // theme without a click, so keep the label honest.
+  // A click and an OS change both end here, so the label always matches the page.
   new MutationObserver(syncAll).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme', 'data-resolved'],
+    attributeFilter: ['data-resolved'],
   });
 
   syncAll();

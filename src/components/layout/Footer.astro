@@ -7,10 +7,8 @@ interface Props {
 }
 
 const { flush = false } = Astro.props;
-const currentYear = new Date().getFullYear();
 ---
 
-<!-- every page ends with a way to get in touch, not just the top of the homepage -->
 <footer
   class:list={[
     'flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 border-t border-border py-6 text-label text-faint',
@@ -20,5 +18,5 @@ const currentYear = new Date().getFullYear();
   <p class="flex flex-wrap gap-x-5 gap-y-2">
     {contactLinks.map(({ label, href }) => <a class="link hit" href={href}>{label}</a>)}
   </p>
-  <span>&copy; {currentYear} Aman Thanvi</span>
+  <span>&copy; {new Date().getFullYear()} Aman Thanvi</span>
 </footer>
