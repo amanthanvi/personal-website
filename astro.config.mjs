@@ -2,22 +2,26 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const blogDir = new URL('./src/content/blog/', import.meta.url);
 
 /** Reads `draft` from the frontmatter block only, never from the post body. */
 export function isDraft(source) {
   const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
-  return /^draft:\s*true\s*(#.*)?$/m.test(frontmatter);
+  return /^draft:\s*(true|True|TRUE)\s*(#.*)?$/m.test(frontmatter);
 }
 
+/** Expects slug-style file names (lowercase, hyphens). Read once, so restart `npm run dev` after publishing. */
 function draftPostRedirects() {
+  // Git drops empty folders, so this one is missing once the last post is deleted.
+  if (!existsSync(blogDir)) return {};
   return Object.fromEntries(
-    readdirSync(blogDir)
+    readdirSync(blogDir, { recursive: true })
+      .map((file) => file.replaceAll('\\', '/'))
       .filter((file) => /\.mdx?$/.test(file))
       .filter((file) => isDraft(readFileSync(new URL(file, blogDir), 'utf8')))
-      .map((file) => [`/blog/${file.replace(/\.mdx?$/, '')}`, '/']),
+      .map((file) => [`/blog/${file.replace(/(\/index)?\.mdx?$/, '')}`, '/']),
   );
 }
 
@@ -32,6 +36,9 @@ export default defineConfig({
     ...draftPostRedirects(),
   },
   integrations: [mdx(), sitemap()],
+  // Shiki paints its own dark background in both themes. Plain code follows DESIGN.md
+  // (one chromatic value) and keeps the language name for the Markdown copies.
+  markdown: { syntaxHighlight: false },
   vite: {
     plugins: [tailwindcss()],
   },

@@ -8,11 +8,11 @@
 - **Components**: `src/components/` — organized into `layout/`, `ui/`, `sections/`.
 - **Styles**: `src/styles/global.css` — Tailwind v4 `@theme` tokens (colours and the named type scale: `text-masthead`, `text-display`, `text-lede`, `text-title`, `text-row`, `text-label`), link and row styles, blog prose.
 - **Content**: `src/content/` — Astro content collections for `projects/` (Markdown), `blog/` (MDX), plus `publications.json`.
-- **Scripts**: `src/scripts/theme.ts` — the light/dark toggle. It is the only client script besides the inline FOUC guard in `BaseHead.astro`.
+- **Scripts**: `src/scripts/theme.ts` — theme state and storage. `ThemeToggle.astro` wires the button to it, and `BaseHead.astro` holds the inline FOUC guard. There are no other client scripts.
 - **Shared data**: `src/lib/site.ts` (contact links), `src/lib/posts.ts` (post slugs and dates).
 - **Worker**: `src/worker.ts` is a Cloudflare Worker on `amanthanvi.com/*` (config in `wrangler.jsonc`). It serves `dist/agent-markdown/*.md` when a request prefers `text/markdown`, and sets cache and security headers. `scripts/generate-markdown.mjs` builds those files and `dist/llms.txt` after `astro build`.
 - **Static assets**: `public/` — images, CNAME, robots.txt, site.webmanifest, favicon.ico. Deployed as-is to `dist/`. Build-processed images (the hero portrait) live in `src/assets/`.
-- **CI/CD**: `.github/workflows/pages.yml` runs worker tests, type check, and build before deploying to GitHub Pages. `quality.yml` runs markdownlint, yamllint, codespell, and test/check/build on PRs; all jobs are blocking. The Worker is deployed separately with `npm run worker:deploy`.
+- **CI/CD**: `.github/workflows/pages.yml` runs worker tests, type check, and build before deploying to GitHub Pages. `quality.yml` runs markdownlint, yamllint, codespell, and test/check/build on PRs and pushes to `main`; all jobs are blocking. The Worker is deployed separately with `npm run worker:deploy`.
 
 ## Build, Test, and Development Commands
 
@@ -20,7 +20,7 @@
 - `npm run build` — production build to `dist/`, then agent Markdown and `llms.txt`.
 - `npm run preview` — preview built site locally.
 - `npm run check` — Astro type checking.
-- `npm run test:worker` — Worker unit tests (`node --test`).
+- `npm run test:worker` — unit tests for the Worker, the Markdown generator and draft detection (`node --test`).
 - `npm run worker:dev` / `npm run worker:deploy` — Wrangler, pinned in devDependencies.
 - `codespell --ignore-words-list adn,aman,thanvi,doj,ustp,cisa,nasa,umd,sdls,cfs,nos3,ccds,ngn,scan,ltsc,eoust,govt,config,astro,oklch --skip .git,node_modules,dist,.astro,package-lock.json` — spellcheck.
 
@@ -41,7 +41,7 @@
 
 ## Commit & Pull Request Guidelines
 
-- Conventional Commits: `feat|fix|refactor|docs|chore|style|perf|test` with optional scope.
+- Conventional Commits: `feat|fix|content|refactor|docs|chore|style|perf|test` with optional scope.
 - PRs: describe user-facing impact, include before/after screenshots for visual changes.
 - Wait for GitHub Actions green before merge.
 
@@ -52,13 +52,13 @@
 - **Motion**: One authored moment (the light↔dark view transition) plus quick state transitions. Nothing animates on load or scroll (DESIGN.md §8); everything collapses under `prefers-reduced-motion`.
 - **Links**: same-tab navigation everywhere; linked row titles carry a resting 1px rule and the whole row is the tap target (DESIGN.md §7).
 - **Credits / third-party**: See [`CREDITS.md`](CREDITS.md) for fonts and libraries.
-- **Product / design**: [`PRODUCT.md`](PRODUCT.md) and [`DESIGN.md`](DESIGN.md) own product truth and the cozy-minimal visual system.
+- **Product / design**: [`PRODUCT.md`](PRODUCT.md) and [`DESIGN.md`](DESIGN.md) own product truth and the visual system.
 
 ## Cursor Cloud specific instructions
 
 - The site is static Astro output. The only server-side code is the Cloudflare Worker (`src/worker.ts`), which is unit-tested with stubbed `fetch` and needs no secrets locally. Deploying it needs Cloudflare credentials.
 - Dependencies are refreshed automatically on startup (`npm ci`); no manual install step is needed.
-- `npm run dev` serves on `http://localhost:4321/`. Routes to verify: `/`, `/404`, `/sitemap-index.xml`, and `/blog` (redirects home: there is no blog index; draft post URLs redirect home too).
+- `npm run dev` serves on `http://localhost:4321/`. Routes to verify: `/`, `/404`, and `/blog` (redirects home: there is no blog index; draft post URLs redirect home too). `/sitemap-index.xml` exists only after a build (`npm run preview`).
 - The homepage is a static single-page scroll: no boot sequence, no WebGL, no scroll-reveal.
 - Quality checks are `npm run test:worker`, `npm run check`, and `npm run build`, plus manual browser checks. There is no ESLint config.
 
@@ -69,8 +69,7 @@
 - Themes stay binary light/dark only (drop arcade, dune, multi-theme HUD). Dark mode should be OLED-friendly soft black, not mocha or warm brown.
 - Theme control should be a simple single light↔dark toggle with snappy animation — no dropdown.
 - Prefer plain low-noise UI over card-heavy layouts; `--radius` is 5px. Motion is subtle and quick.
-- Keep copy short, but not the spacing: sections sit 56px apart. (Compression is what made the
-  previous design read as clunky; see DESIGN.md §4.)
+- Keep copy short, but not the spacing: sections sit 56px apart (DESIGN.md §4).
 - Homepage content: keep projects, publications/research, and blog/writing only — remove experience, education, honors/awards, skills, and certifications.
 - Hero tagline is user-authored: “Computer science and cybersecurity. Building things.
   Overthinking. If not that, probably sleeping.” Do not rewrite it without being asked.

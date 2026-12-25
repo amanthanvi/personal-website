@@ -117,6 +117,9 @@ for (const [accept, expected] of [
   ["text/markdown;q=0", false],
   ["text/markdown, text/html;q=0", true],
   ["text/*", true],
+  ["*/*, text/html", false],
+  ["text/html;q=0.9, */*", false],
+  ["text/html;q=0, */*", true],
   ["", false],
   [null, false],
 ]) {
@@ -351,11 +354,15 @@ test("Markdown conversion separates layout siblings and strips generic hidden UI
   const markdown = markdownBody(`<main>
     <div><a href="mailto:hello@example.com">Email</a><a href="/github">GitHub<span class="hint sr-only">new tab</span></a></div>
     <h3><a href="/project">SynAc<span aria-hidden="true"><b>hidden icon</b></span></a></h3>
+    <a href="/linked"><h3>Linked <em>title</em></h3></a>
+    <p><a href="../next/">Next</a> <a href="#part">Part</a> <a href="mailto:a@b.c">Mail</a></p>
     <div><span>IEEE CAI 2025</span><span>Jun 2024 — May 2025</span></div>
     <a href="/post"><h3>Hello World</h3><time>Jan 1, 2025</time><p>Welcome to the blog.</p></a>
     <div class="sr-only"><p>hidden block</p></div>
     <custom-element aria-hidden="true">hidden custom element</custom-element>
-  </main>`, "https://example.com/");
+  </main>`, "https://example.com/blog/post/");
+  assert.match(markdown, /^### \[Linked _title_\]\(https:\/\/example.com\/linked\)$/m);
+  assert.match(markdown, /\[Next\]\(https:\/\/example.com\/blog\/next\/\) \[Part\]\(#part\) \[Mail\]\(mailto:a@b.c\)/);
   assert.match(markdown, /\[Email\]\(mailto:hello@example.com\)\s+\[GitHub\]/);
   assert.match(markdown, /IEEE CAI 2025\s+Jun 2024 — May 2025/);
   assert.match(markdown, /Hello World\s+Jan 1, 2025\s+Welcome to the blog/);
@@ -392,9 +399,45 @@ for (const method of ["GET", "HEAD"]) {
     );
     assert.equal(response.status, 404);
     assert.equal(await response.text(), method === "HEAD" ? "" : "# Not found");
-    assert.equal(response.headers.get("link"), '<https://amanthanvi.com/404.html>; rel="canonical"');
+    assert.equal(response.headers.get("link"), null);
   });
 }
+
+test("HTML revalidation without a content type keeps Accept variance and discovery", async () => {
+  const response = await withFetch(
+    async () => new Response(null, { status: 304, headers: { vary: "Accept-Encoding" } }),
+    () => worker.fetch(new Request("https://amanthanvi.com/", {
+      headers: { accept: "text/html", "if-none-match": '"page"' },
+    })),
+  );
+  assert.equal(response.status, 304);
+  assert.deepEqual(varyValues(response), ["accept-encoding", "accept"]);
+  assert.match(response.headers.get("link"), /rel="alternate"/);
+});
+
+test("Range never reaches the Markdown file", async () => {
+  const response = await withFetch(
+    async (request) => {
+      assert.equal(request.headers.get("range"), null);
+      assert.equal(request.headers.get("if-range"), null);
+      return new Response("# Example");
+    },
+    () => worker.fetch(new Request("https://amanthanvi.com/", {
+      headers: { accept: "text/markdown", range: "bytes=0-3", "if-range": '"old"' },
+    })),
+  );
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "# Example");
+});
+
+test("a missing Markdown file gets no canonical link", async () => {
+  const response = await withFetch(
+    async () => new Response("missing", { status: 404 }),
+    () => worker.fetch(new Request("https://amanthanvi.com/agent-markdown/nope.md")),
+  );
+  assert.equal(response.headers.get("link"), null);
+  assert.equal(response.headers.get("x-robots-tag"), "noindex");
+});
 
 test("generator recognizes refresh stubs independently of missing main", () => {
   const redirect = parse('<html><head><meta content="0;url=/" http-equiv="Refresh"></head></html>');
@@ -436,6 +479,7 @@ for (const [name, source, expected] of [
   ["published post quoting draft: true in its body", "---\ntitle: a\ndraft: false\n---\n\n```yaml\ndraft: true\n```\n", false],
   ["draft with an inline comment", "---\ntitle: a\ndraft: true # not ready\n---\nbody\n", true],
   ["plain draft", "---\ndraft: true\n---\n", true],
+  ["draft with YAML's capitalised True", "---\ndraft: True\n---\n", true],
   ["draft: true only outside frontmatter", "---\ntitle: a\n---\ndraft: true\n", false],
 ]) {
   test(`isDraft: ${name}`, () => {

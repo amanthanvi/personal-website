@@ -76,16 +76,17 @@ export function prefersMarkdown(header: string | null): boolean {
     return true;
   }
 
+  // A bare */* does not ask for Markdown, so it never beats HTML.
+  if (markdown.specificity === 0) {
+    return false;
+  }
+
   if (markdown.quality !== html.quality) {
     return markdown.quality > html.quality;
   }
 
-  if (markdown.index !== html.index) {
-    return markdown.index < html.index;
-  }
-
-  // Cloudflare treats text/* as a Markdown preference, while */* keeps HTML.
-  return markdown.specificity === 1;
+  // Same quality: the first listed wins. A lone text/* matches both and gets Markdown.
+  return markdown.index <= html.index;
 }
 
 function appendVary(headers: Headers, value: string): void {
@@ -120,7 +121,9 @@ function canonicalUrl(request: Request, assetPath: string): string {
 function markdownResponse(request: Request, asset: Response, assetPath: string, status: number): Response {
   const headers = new Headers(asset.headers);
   headers.set("content-type", "text/markdown; charset=utf-8");
-  headers.set("link", `<${canonicalUrl(request, assetPath)}>; rel="canonical"`);
+  if (status !== 404) {
+    headers.set("link", `<${canonicalUrl(request, assetPath)}>; rel="canonical"`);
+  }
   headers.set("x-robots-tag", "noindex");
   appendVary(headers, "Accept");
   return new Response(request.method === "HEAD" || status === 304 ? null : asset.body, {
@@ -129,7 +132,7 @@ function markdownResponse(request: Request, asset: Response, assetPath: string, 
   });
 }
 
-const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since", "if-match", "if-unmodified-since", "if-range"];
+const CONDITIONAL_HEADERS = ["if-none-match", "if-modified-since", "if-match", "if-unmodified-since"];
 
 /**
  * `conditional: false` is for error representations: 404.md existing does not make the
@@ -143,6 +146,9 @@ async function fetchMarkdown(
   const url = new URL(request.url);
   url.pathname = pathname;
   const headers = new Headers(request.headers);
+  // Always fetch the whole file: a partial 404.md, or a 416 that falls back to HTML, would be wrong.
+  headers.delete("range");
+  headers.delete("if-range");
   if (!conditional) {
     for (const name of CONDITIONAL_HEADERS) headers.delete(name);
   }
@@ -195,7 +201,9 @@ async function negotiate(request: Request): Promise<Response> {
   }
 
   const headers = new Headers(response.headers);
-  if ((request.method === "GET" || request.method === "HEAD") && isHtml(response)) {
+  // GitHub Pages sends no content-type on a 304, so recognise a revalidated page by its path.
+  const isPage = isHtml(response) || (negotiable && response.status === 304);
+  if ((request.method === "GET" || request.method === "HEAD") && isPage) {
     appendVary(headers, "Accept");
     // Every built page has a Markdown twin and every 404 has 404.md, so advertise the
     // negotiated URL without probing upstream: a probe would cost every visitor a round trip.
@@ -225,7 +233,7 @@ export default {
     }
     if (pathname.startsWith("/agent-markdown/")) {
       headers.set("x-robots-tag", "noindex");
-      if (pathname.endsWith(".md")) {
+      if (pathname.endsWith(".md") && (response.ok || response.status === 304)) {
         headers.set("link", `<${canonicalUrl(request, pathname)}>; rel="canonical"`);
       }
     }

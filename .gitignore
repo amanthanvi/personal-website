@@ -11,6 +11,12 @@ dist/
 build/
 # Dependencies
 node_modules/
+# Secrets and Worker local state
+.env
+.env.*
+!.env.example
+.dev.vars*
+.wrangler/
 # Astro type cache
 .astro/
 # Legacy
