@@ -348,9 +348,6 @@ html:where([data-theme="light"]) {
 
 .prose th {
   font-weight: 600;
-}
-
-.prose th:not([align]) {
   text-align: left;
 }
 
