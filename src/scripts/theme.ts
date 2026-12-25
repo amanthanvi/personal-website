@@ -41,7 +41,7 @@ function withTransition(run: () => void): void {
   run();
 }
 
-/** Flip explicit light ↔ dark. Read inside the callback, so quick repeat clicks each flip once. */
+/** Flip explicit light ↔ dark. Read inside the callback, so a second key press during the fade flips back. */
 export function toggleTheme(): void {
   withTransition(() => {
     const next = currentTheme() === "dark" ? "light" : "dark";

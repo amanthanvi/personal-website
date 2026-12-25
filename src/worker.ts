@@ -187,7 +187,7 @@ export default {
     }
     if (pathname.startsWith("/agent-markdown/")) {
       headers.set("x-robots-tag", "noindex");
-      if (pathname.endsWith(".md") && (response.ok || response.status === 304)) {
+      if (pathname.endsWith(".md") && pathname !== NOT_FOUND_ASSET && (response.ok || response.status === 304)) {
         headers.set("link", `<${canonicalUrl(request, pathname)}>; rel="canonical"`);
       }
     }

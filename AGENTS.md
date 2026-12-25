@@ -7,7 +7,7 @@
 - **Layouts**: `src/layouts/BaseLayout.astro` (main shell), `src/layouts/BlogPostLayout.astro` (article pages).
 - **Components**: `src/components/` — organized into `layout/`, `ui/`, `sections/`.
 - **Styles**: `src/styles/global.css` — Tailwind v4 `@theme` tokens (CSS-first, so there is no `tailwind.config.js`; colours and the named type scale: `text-masthead`, `text-display`, `text-lede`, `text-title`, `text-row`, `text-label`), link and row styles, blog prose.
-- **Content**: `src/content/` — Astro content collections for `projects/` (Markdown), `blog/` (MDX), plus `publications.json`.
+- **Content**: `src/content/` — Astro content collections for `projects/` (Markdown), `blog/` (Markdown or MDX), plus `publications.json`.
 - **Scripts**: `src/scripts/theme.ts` — theme state and storage. `ThemeToggle.astro` wires the button to it, and `BaseHead.astro` holds the inline FOUC guard. There are no other client scripts.
 - **Shared data**: `src/lib/site.ts` (contact links), `src/lib/posts.ts` (post paths and dates).
 - **Worker**: `src/worker.ts` is a Cloudflare Worker on `amanthanvi.com/*` (config in `wrangler.jsonc`). It serves `dist/agent-markdown/*.md` when a request prefers `text/markdown`, and sets cache and security headers. `scripts/generate-markdown.mjs` builds those files and `dist/llms.txt` after `astro build`.

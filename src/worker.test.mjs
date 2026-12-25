@@ -344,14 +344,16 @@ test("Range never reaches the Markdown file", async () => {
   assert.equal(await response.text(), "# Example");
 });
 
-test("a missing Markdown file gets no canonical link", async () => {
-  const response = await withFetch(
-    async () => new Response("missing", { status: 404 }),
-    () => worker.fetch(new Request("https://amanthanvi.com/agent-markdown/nope.md")),
-  );
-  assert.equal(response.headers.get("link"), null);
-  assert.equal(response.headers.get("x-robots-tag"), "noindex");
-});
+for (const [path, status] of [["/agent-markdown/nope.md", 404], ["/agent-markdown/404.md", 200]]) {
+  test(`${path} gets no canonical link`, async () => {
+    const response = await withFetch(
+      async () => new Response("missing", { status }),
+      () => worker.fetch(new Request(`https://amanthanvi.com${path}`)),
+    );
+    assert.equal(response.headers.get("link"), null);
+    assert.equal(response.headers.get("x-robots-tag"), "noindex");
+  });
+}
 
 test("generator reads the target of a refresh stub", () => {
   const redirect = parse('<html><head><meta http-equiv="refresh" content="0;url=/new/"></head></html>');
