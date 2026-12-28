@@ -16,7 +16,8 @@ npm run dev
 | `npm run build` | `astro build`, then [`scripts/generate-markdown.mjs`](scripts/generate-markdown.mjs) writes `dist/agent-markdown/` and `dist/llms.txt` |
 | `npm run preview` | Serve the built `dist/` locally |
 | `npm run check` | Astro type check |
-| `npm run test:worker` | Unit tests for the Cloudflare Worker, the Markdown generator and draft detection ([`src/worker.test.mjs`](src/worker.test.mjs)) |
+| `node --test src/worker.test.mjs` | [Worker tests](src/worker.test.mjs) only. No dependency install needed. |
+| `npm run test:worker` | Full suite, including [Markdown generation and draft detection](src/build.test.mjs) |
 | `npm run worker:dev` / `worker:deploy` | Run or deploy the Worker with the pinned `wrangler` (deploy needs Cloudflare credentials) |
 
 ## Repository layout
