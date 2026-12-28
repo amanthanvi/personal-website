@@ -20,7 +20,8 @@
 - `npm run build` — production build to `dist/`, then agent Markdown and `llms.txt`.
 - `npm run preview` — preview built site locally.
 - `npm run check` — Astro type checking.
-- `npm run test:worker` — unit tests for the Worker, the Markdown generator and draft detection (`node --test`).
+- `node --test src/worker.test.mjs` — Worker-only feedback on Node 24. Works in a fresh worktree before `npm ci`.
+- `npm run test:worker` — full suite, including the Markdown generator and draft detection. Run this before committing.
 - `npm run worker:dev` / `npm run worker:deploy` — Wrangler, pinned in devDependencies.
 - `codespell --ignore-words-list adn,aman,thanvi,doj,ustp,cisa,nasa,umd,sdls,cfs,nos3,ccds,ngn,scan,ltsc,eoust,govt,config,astro,oklch --skip .git,node_modules,dist,.astro,package-lock.json` — spellcheck.
 
