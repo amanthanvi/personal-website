@@ -36,11 +36,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: codespell-project/actions-codespell@v2
-        with:
-          check_filenames: true
-          ignore_words_list: adn,aman,thanvi,doj,ustp,cisa,nasa,umd,sdls,cfs,nos3,ccds,ngn,scan,ltsc,eoust,govt,config,astro,oklch
-          skip: ./.git,./node_modules,./dist,./.astro,./package-lock.json
+      - name: Check spelling
+        run: |
+          python3 -I -m pip --isolated install --no-cache-dir --disable-pip-version-check \
+            --target "$RUNNER_TEMP/codespell" 'codespell[toml]==2.4.3'
+
+          # Keep diagnostics and matcher cleanup on the same stream, even on failure.
+          remove_matchers() {
+            echo "::remove-matcher owner=codespell::"
+            echo "::remove-matcher owner=codespell-diagnostics::"
+          }
+          echo "::add-matcher::.github/codespell.json"
+          trap remove_matchers EXIT
+
+          # -P excludes the checkout and -s excludes user packages while keeping our target.
+          PYTHONPATH="$RUNNER_TEMP/codespell" python3 -P -s -u -m codespell_lib --count --check-filenames \
+            --ignore-words-list adn,aman,thanvi,doj,ustp,cisa,nasa,umd,sdls,cfs,nos3,ccds,ngn,scan,ltsc,eoust,govt,config,astro,oklch \
+            --skip './.git,./node_modules,./dist,./.astro,./package-lock.json' 2>&1
 
   typecheck:
     runs-on: ubuntu-latest

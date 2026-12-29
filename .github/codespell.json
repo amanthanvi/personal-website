@@ -1,0 +1,26 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "codespell",
+      "pattern": [
+        {
+          "regexp": "^(.+):([0-9]+):\\s+(.+)$",
+          "file": 1,
+          "line": 2,
+          "message": 3
+        }
+      ]
+    },
+    {
+      "owner": "codespell-diagnostics",
+      "pattern": [
+        {
+          "regexp": "^(WARNING|ERROR):\\s+(.+):\\s+(.+?)\\s*$",
+          "severity": 1,
+          "message": 2,
+          "file": 3
+        }
+      ]
+    }
+  ]
+}
